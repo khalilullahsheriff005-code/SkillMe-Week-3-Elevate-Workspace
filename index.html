@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELEVATE | 3D Galaxy Workspace</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div id="space"></div>
+<div class="space-overlay"></div>
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div>
+      <h2>ELEVATE</h2>
+      <small>SMART WORKSPACE</small>
+    </div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav-menu">
+    <button class="nav-btn active" data-view="overview"><span class="nav-icon">◈</span>Overview</button>
+    <button class="nav-btn" data-view="tasks"><span class="nav-icon">▤</span>My Tasks</button>
+    <button class="nav-btn" data-view="priority"><span class="nav-icon">✧</span>Priority Center</button>
+    <button class="nav-btn" data-view="analytics"><span class="nav-icon">◒</span>Analytics</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">S</div>
+      <div>
+        <strong>Sheriff Workspace</strong>
+        <small>Full Stack Engineer</small>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">Workspace Overview</h1>
+      <p id="pageSubtitle">Your productivity universe, all in one place.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn secondary" id="apiBtn">↻ Import API Tasks</button>
+      <button class="btn primary" id="newTaskBtn">＋ New Task</button>
+    </div>
+  </header>
+
+  <section class="view active" id="overview">
+    <div class="panel hero">
+      <div class="hero-content">
+        <span class="hero-tag">✦ YOUR WORKSPACE, YOUR PROGRESS</span>
+        <h2>Your Workspace.<br>Your Progress.</h2>
+        <p>Plan your tasks, track priorities, and monitor your progress — all in one organized workspace.</p>
+      </div>
+      <div class="hero-art"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="panel stat-card">
+        <div class="stat-label">▤ ALL MISSIONS</div>
+        <div class="stat-value" id="totalTasks">0</div>
+        <div class="stat-note">Total tasks in workspace</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">◷ IN PROGRESS</div>
+        <div class="stat-value" id="progressTasks">0</div>
+        <div class="stat-note">Currently working on</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">✧ COMPLETED</div>
+        <div class="stat-value" id="completedTasks">0</div>
+        <div class="stat-note">Successfully finished</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">⚡ COMPLETION</div>
+        <div class="stat-value" id="completionRate">0%</div>
+        <div class="stat-note">Overall progress rate</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h3>Mission Control</h3>
+            <p>Manage your tasks across the workspace.</p>
+          </div>
+          <button class="mini-btn" data-goto="tasks">View All Tasks →</button>
+        </div>
+        <div class="task-preview" id="recentTasks"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h3>My Missions</h3>
+            <p>Search, organize and manage every task.</p>
+          </div>
+        </div>
+        <div class="task-preview" id="overviewSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="tasks">
+    <div class="panel">
+      <div class="section-title">
+        <div>
+          <h3>My Missions</h3>
+          <p>Search, organize and manage every task.</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input class="search-input" id="searchInput" type="text" placeholder="Search tasks...">
+        <select class="filter-select" id="priorityFilter">
+          <option value="all">All Priorities</option>
+          <option value="high">High Priority</option>
+          <option value="medium">Medium Priority</option>
+          <option value="low">Low Priority</option>
+        </select>
+        <select class="filter-select" id="statusFilter">
+          <option value="all">All Status</option>
+          <option value="todo">To Do</option>
+          <option value="progress">In Progress</option>
+          <option value="done">Completed</option>
+        </select>
+      </div>
+
+      <div class="task-layout">
+        <div class="kanban-column">
+          <div class="column-head">To Do <span class="column-count" id="todoCount">0</span></div>
+          <div class="kanban-list" id="todoList"></div>
+        </div>
+        <div class="kanban-column">
+          <div class="column-head">In Progress <span class="column-count" id="progressCount">0</span></div>
+          <div class="kanban-list" id="progressList"></div>
+        </div>
+        <div class="kanban-column">
+          <div class="column-head">Completed <span class="column-count" id="doneCount">0</span></div>
+          <div class="kanban-list" id="doneList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="priority">
+    <div class="priority-grid">
+      <div class="panel priority-card">
+        <div class="priority-icon">🔴</div>
+        <div class="stat-label">HIGH PRIORITY</div>
+        <div class="priority-number" id="highPriority">0</div>
+        <p>High priority</p>
+      </div>
+      <div class="panel priority-card">
+        <div class="priority-icon">🟠</div>
+        <div class="stat-label">MEDIUM PRIORITY</div>
+        <div class="priority-number" id="mediumPriority">0</div>
+        <p>Medium priority</p>
+      </div>
+      <div class="panel priority-card">
+        <div class="priority-icon">🟢</div>
+        <div class="stat-label">LOW PRIORITY</div>
+        <div class="priority-number" id="lowPriority">0</div>
+        <p>Low priority</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="panel stat-card">
+        <div class="stat-label">⚡ OPEN HIGH PRIORITY</div>
+        <div class="stat-value" id="openHigh">0</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">▤ TOTAL MISSIONS</div>
+        <div class="stat-value" id="priorityTotal">0</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">✧ COMPLETED MISSIONS</div>
+        <div class="stat-value" id="priorityDone">0</div>
+      </div>
+      <div class="panel stat-card">
+        <div class="stat-label">◒ SUCCESS RATE</div>
+        <div class="stat-value" id="priorityRate">0%</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">
+        <div>
+          <h3>Priority Center</h3>
+          <p>Focus on what matters most.</p>
+        </div>
+      </div>
+      <div class="task-preview" id="priorityTasks"></div>
+    </div>
+  </section>
+
+  <section class="view" id="analytics">
+    <div class="analytics-grid">
+      <div class="panel chart-box">
+        <div class="section-title">
+          <div>
+            <h3>Task Distribution</h3>
+            <p>Mission status overview</p>
+          </div>
+        </div>
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="panel chart-box">
+        <div class="section-title">
+          <div>
+            <h3>Priority Breakdown</h3>
+            <p>Tasks by importance</p>
+          </div>
+        </div>
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">Designed & Developed by Sheriff</footer>
+</main>
+</div>
+
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <h3 id="modalTitle">Create New Mission</h3>
+    <form id="taskForm">
+      <div class="form-group">
+        <label for="taskTitle">Task Title</label>
+        <input class="form-input" id="taskTitle" required maxlength="100">
+      </div>
+      <div class="form-group">
+        <label for="taskDescription">Description</label>
+        <textarea class="form-textarea" id="taskDescription" maxlength="300"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="taskPriority">Priority</label>
+        <select class="form-select" id="taskPriority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="taskStatus">Status</label>
+        <select class="form-select" id="taskStatus">
+          <option value="todo">To Do</option>
+          <option value="progress">In Progress</option>
+          <option value="done">Completed</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn primary" id="saveBtn">Create Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
